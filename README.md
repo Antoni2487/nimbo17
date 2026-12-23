@@ -2,7 +2,9 @@
 
 Tutor de inglés por voz. Hablas en inglés, Nimbo te escucha, te responde por voz y te corrige sin cortar la conversación.
 
-> Estado: **Fase 1** (pipeline base con REST). Ver el plan completo en [CLAUDE.md](CLAUDE.md).
+> Estado: conversación manos libres por REST, con correcciones y avatar animado. Corre en local. El plan por fases está en [CLAUDE.md](CLAUDE.md).
+
+**Stack:** Python · FastAPI · Angular · Claude · Whisper (Groq) · Kokoro TTS
 
 ## Requisitos
 
@@ -44,7 +46,7 @@ Abre http://localhost:4200, elige nivel y tema, y **habla nomás**: es manos lib
 | Tests del frontend | `cd frontend && npx ng test --watch=false` |
 | API a mano | http://localhost:8000/docs (Swagger) |
 
-## Arquitectura (Fase 1)
+## Arquitectura
 
 ```
 Angular ──POST /api/sessions──────────────▶ FastAPI ── TutorService
