@@ -1,0 +1,137 @@
+@if (session.status() === 'setup') {
+  <section class="setup">
+    <app-voice-avatar state="idle" />
+    <h1>Hi, I'm Nimbo!</h1>
+    <p class="subtitle">Practica tu inglés hablando. Yo te escucho y te corrijo.</p>
+
+    <fieldset>
+      <legend>Tu nivel</legend>
+      <div class="levels">
+        @for (lvl of levels; track lvl.value) {
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="selectedLevel() === lvl.value"
+            [attr.aria-pressed]="selectedLevel() === lvl.value"
+            (click)="selectedLevel.set(lvl.value)"
+          >
+            <strong>{{ lvl.label }}</strong>
+            <small>{{ lvl.hint }}</small>
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>¿De qué hablamos?</legend>
+      <div class="modes">
+        @for (m of modes; track m.value) {
+          <button
+            type="button"
+            class="mode"
+            [class.selected]="selectedMode() === m.value"
+            [attr.aria-pressed]="selectedMode() === m.value"
+            (click)="selectedMode.set(m.value)"
+          >
+            <strong>{{ m.label }}</strong>
+            <small>{{ m.hint }}</small>
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    @if (session.error(); as error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
+
+    <button type="button" class="primary" (click)="start()">Empezar a hablar</button>
+  </section>
+} @else {
+  <section class="conversation">
+    <header>
+      <span class="badge">{{ session.level() }} · {{ modeLabel(session.mode()) }}</span>
+      <div class="actions">
+        @if (floating.supported && !floating.isOpen()) {
+          <button type="button" class="ghost" (click)="float()">Flotar</button>
+        }
+        <button
+          type="button"
+          class="ghost"
+          [class.paused]="session.paused()"
+          [attr.aria-pressed]="session.paused()"
+          (click)="session.togglePause()"
+        >
+          {{ session.paused() ? 'Continuar' : 'Pausa' }}
+        </button>
+        <button type="button" class="ghost" (click)="session.end()">Terminar</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <app-voice-avatar
+        #avatar
+        [state]="session.tutorState()"
+        [voice]="session.voiceMeter()"
+        [sleeping]="session.paused()"
+        (tapped)="session.togglePause()"
+      />
+      @if (floating.isOpen()) {
+        <p class="floating-note">
+          Nimbo está en la ventana flotante. Ciérrala para traerlo de vuelta.
+        </p>
+      }
+      <p class="status" aria-live="polite">
+        @if (session.paused()) {
+          En pausa. Nimbo no te escucha.
+        } @else {
+          @switch (session.status()) {
+            @case ('starting') {
+              Nimbo se está despertando…
+            }
+            @case ('recording') {
+              Te escucho…
+            }
+            @case ('thinking') {
+              Pensando…
+            }
+            @case ('speaking') {
+              Nimbo está hablando (puedes interrumpirlo)
+            }
+            @default {
+              Habla cuando quieras
+            }
+          }
+        }
+      </p>
+    </div>
+
+    <ol class="chat" aria-label="Conversación">
+      @for (msg of session.messages(); track msg.id) {
+        <li class="msg" [class.user]="msg.role === 'user'" [class.tutor]="msg.role === 'tutor'">
+          <p>{{ msg.text }}</p>
+          @for (c of msg.corrections; track $index) {
+            <div class="correction" [attr.data-kind]="c.kind">
+              <span class="wrong">{{ c.original }}</span>
+              <span aria-hidden="true">→</span>
+              <span class="right">{{ c.corrected }}</span>
+              <small>{{ c.explanation }}</small>
+            </div>
+          }
+        </li>
+      }
+      <li #chatEnd class="chat-end" aria-hidden="true"></li>
+    </ol>
+
+    @if (session.error(); as error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
+
+    <p class="hint">
+      Manos libres: puedes cambiar de ventana y seguir practicando. Con audífonos funciona mejor.
+      Toca a Nimbo (o la barra espaciadora) para pausar.
+      @if (floating.supported) {
+        «Flotar» lo deja siempre encima de tus otras ventanas.
+      }
+    </p>
+  </section>
+}
